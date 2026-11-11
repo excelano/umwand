@@ -74,4 +74,4 @@ is `packaging/umwand.desktop`; a build run from the clone needs it copied to
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

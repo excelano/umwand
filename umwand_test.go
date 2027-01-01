@@ -260,3 +260,16 @@ func TestGVariantString(t *testing.T) {
 		t.Error("splitIDs")
 	}
 }
+
+func TestUnknownOptionIsAnArgumentWithAHyphenThatNamesNoFile(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile("-report.docx", nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if option, unknown := unknownOption([]string{"a.docx", "-report.docx"}); unknown {
+		t.Errorf("%s was taken for an option", option)
+	}
+	if option, unknown := unknownOption([]string{"a.docx", "--bogus"}); !unknown || option != "--bogus" {
+		t.Errorf("got %q, %v", option, unknown)
+	}
+}

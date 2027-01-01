@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 var version = "dev"
@@ -37,7 +38,7 @@ func main() {
 	case "-h", "--help":
 		fmt.Print(usage)
 		return
-	case "--version":
+	case "-V", "--version":
 		fmt.Println("umwand", version)
 		return
 	case "--register":
@@ -45,6 +46,10 @@ func main() {
 	case "--unregister":
 		err = unregister()
 	default:
+		if option, unknown := unknownOption(args); unknown {
+			fmt.Fprintf(os.Stderr, "umwand: unknown option %s; see umwand --help\n", option)
+			os.Exit(2)
+		}
 		for _, arg := range args {
 			if e := handle(arg); e != nil {
 				notify("umwand could not open "+filepath.Base(arg), e.Error())
@@ -56,6 +61,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, "umwand:", err)
 		os.Exit(1)
 	}
+}
+
+// unknownOption is the first argument written as an option is that names no
+// file.
+func unknownOption(args []string) (string, bool) {
+	for _, arg := range args {
+		if _, err := os.Stat(arg); strings.HasPrefix(arg, "-") && err != nil {
+			return arg, true
+		}
+	}
+	return "", false
 }
 
 func handle(arg string) error {

@@ -1,5 +1,5 @@
 Package: umwand
-Version: 0.1.4
+Version: 0.2.0
 Architecture: amd64
 Maintainer: David M. Anderson <david.anderson@excelano.com>
 Depends: libglib2.0-bin, xdg-utils
